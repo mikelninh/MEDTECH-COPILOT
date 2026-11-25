@@ -166,6 +166,28 @@ function makeCard(source){
  return b;
 }
 let practiceFilter="all";
+const starterFaqIds=["b04","b10","b02","b03","b06","i01"];
+function paintStarterQuestions(){
+ if(!state.faqCatalog||!state.catalog)return;
+ const choices=$("starterChoices");
+ const buttons=[];
+ for(const id of starterFaqIds){
+  const faq=state.faqCatalog.faqs.find(entry=>entry.id===id);
+  if(!faq||!state.catalog.sources.some(source=>source.id===faq.sourceId))continue;
+  const button=mk("button","starter-question",faq.question);
+  button.type="button";
+  button.dataset.starterFaq=id;
+  button.addEventListener("click",()=>{
+   if(state.routing||state.busy)return;
+   $("heroQuestionInput").value=faq.question;
+   setSourceChoice(faq.sourceId);
+   void handleQuestion(faq.question);
+  });
+  buttons.push(button);
+ }
+ choices.replaceChildren(...buttons);
+ $("starterQuestions").classList.toggle("hidden",!buttons.length);
+}
 function paintPracticeChoices(){
  const container=$("practiceChoices");if(!container)return;
  container.replaceChildren();
@@ -243,7 +265,7 @@ async function loadFaqs(){
      typeof f.sectionMarker!=="string"||f.sectionMarker.length<6||
      typeof f.proofPhrase!=="string"||f.proofPhrase.length<7||
      !Array.isArray(f.aliases)||!Number.isInteger(f.priority))throw new Error("FAQ source not verified");
-  state.faqCatalog=data;paintFaqs(state.source);paintPracticeChoices();paintLearningCounts();
+  state.faqCatalog=data;paintFaqs(state.source);paintStarterQuestions();paintPracticeChoices();paintLearningCounts();
  }catch(error){console.warn("Curated FAQ unavailable",error.message)}
 }
 function paintLearningCounts(){
@@ -326,7 +348,7 @@ async function loadCatalog(){
    const count=data.sources.filter(source=>source.group===button.dataset.sourceGroup).length;
    const badge=mk("span","tab-count",String(count));badge.setAttribute("aria-hidden","true");button.append(badge);
   }
-  paintCards();paintPracticeChoices();
+  paintCards();paintStarterQuestions();paintPracticeChoices();
  }catch(err){
   $("sourceCards").replaceChildren(mk("p","source-missing","Öffentliche Beispielquellen konnten nicht geladen werden. Eigenes PDF bleibt verfügbar."));
   console.warn("Public example source catalog unavailable:",err.message);
@@ -860,12 +882,6 @@ function setup(){
   $("heroQuestionInput").value=q;
   void handleQuestion(q);
  });
-
- document.querySelectorAll("[data-starter-question]").forEach(button=>button.addEventListener("click",()=>{
-  const q=button.dataset.starterQuestion;
-  $("heroQuestionInput").value=q;
-  void handleQuestion(q);
- }));
 
  const identity=mk("div","source-identity");
  const kicker=mk("span","eyebrow","AKTIVE ORIGINALQUELLE");

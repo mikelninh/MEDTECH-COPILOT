@@ -18,10 +18,21 @@ body:not(.has-active-source) .site main{min-height:calc(100vh - 180px)}
 body.has-active-source .source-intro{padding-top:38px!important;padding-bottom:29px!important}
 body.has-active-source .source-intro h1{font-size:clamp(35px,3.7vw,48px)!important}
 body.has-active-source .source-intro .intro-copy>p{display:none}
-body.has-active-source .minimal-example-line{display:none}
+.starter-questions{max-width:905px;margin:16px auto 0;text-align:left}
+.starter-questions h2{margin:0 0 8px;color:#4f6758;font-size:12px;font-weight:650}
+.starter-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.starter-question{
+ min-height:44px;padding:8px 11px;border:1px solid #dce8de;border-radius:9px;
+ background:#f8fbf8;color:#285440;text-align:left;font:inherit;
+ font-size:12px;font-weight:620;line-height:1.4;cursor:pointer;
+}
+.starter-question:hover{background:#edf5ed;border-color:#a7c3ae}
+.starter-question:focus-visible{outline:2px solid #0e7143;outline-offset:2px}
 body.has-active-source #sourceLibraryDisclosure:not([open]){opacity:.9}
 body.has-active-source .source-workbench{row-gap:14px!important}
 @media(max-width:700px){
+ .starter-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .starter-question{padding:7px 8px}
  body:not(.has-active-source) .source-intro{padding-top:clamp(70px,13vh,120px)!important;padding-bottom:38px!important}
  body:not(.has-active-source) .source-intro h1{font-size:clamp(40px,10.1vw,52px)!important}
  body:not(.has-active-source) #practiceLab{margin-top:8px!important}

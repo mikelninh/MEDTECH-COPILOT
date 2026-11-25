@@ -242,6 +242,24 @@ async function question(page,q){
  fast.on("pageerror",e=>errors.push("practice-lab: "+e.message));
  await fast.goto(url,{waitUntil:"networkidle"});
  await fast.waitForFunction(()=>document.querySelectorAll("[data-practice-id]").length===8,null,{timeout:15000});
+ const starterQuestions=fast.locator("#starterChoices button");
+ await fast.waitForFunction(()=>document.querySelectorAll("#starterChoices button").length===6);
+ const faqs=require("../data/legal_faq.json").faqs;
+ for(const id of ["b04","b10","b02","b03","b06","i01"]){
+  const faq=faqs.find(entry=>entry.id===id);
+  const shortcut=starterQuestions.filter({hasText:faq.question});
+  assert.equal(await shortcut.isVisible(),true,"Starter question should be visible: "+id);
+  await shortcut.click();
+  await fast.waitForFunction(({question,sourceId})=>
+   window.MedtechUploadDemo?.status()?.sourceId===sourceId&&
+   document.getElementById("answeredQuestion")?.textContent===question&&
+   document.getElementById("answerStatus")?.textContent==="QUELLE GEFUNDEN",
+  {question:faq.question,sourceId:faq.sourceId},{timeout:90000});
+  const citation=(await fast.locator("#citationText").innerText()).replace(/\s+/g," ");
+  assert.ok(citation.includes(faq.proofPhrase),"Missing original PDF proof: "+id);
+  assert.equal(await fast.locator("#editorialAnswer").isVisible(),true);
+ }
+ console.log("PASS: six visible home shortcuts use their verified original PDF evidence");
  assert.equal(await fast.locator("#practiceLab").evaluate(el=>el.open),false,"Shortcuts should not crowd the home view");
  await fast.locator("#practiceLab > summary").click();
  assert.match(await fast.locator("#practiceLab").innerText(),/keine gemessene Nutzungsrangliste/i);
@@ -281,9 +299,9 @@ async function question(page,q){
  const mobileQuick=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  mobileQuick.on("pageerror",e=>errors.push("practice-mobile: "+e.message));
  await mobileQuick.goto(url,{waitUntil:"networkidle"});
- await mobileQuick.waitForFunction(()=>document.querySelectorAll("[data-practice-id]").length===8);
- await mobileQuick.locator("#practiceLab > summary").click();
- await mobileQuick.locator('[data-practice-id="b04"]').click();
+ await mobileQuick.waitForFunction(()=>document.querySelectorAll("#starterChoices button").length===6);
+ assert.ok(await mobileQuick.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)<=3);
+ await mobileQuick.locator('[data-starter-faq="b04"]').click();
  await mobileQuick.waitForFunction(()=>document.getElementById("answerStatus")?.textContent==="QUELLE GEFUNDEN"&&
   window.MedtechUploadDemo?.status()?.sourceId==="mpbetreibv",null,{timeout:90000});
  assert.equal(await mobileQuick.locator("#editorialAnswer").isVisible(),true);

@@ -3,10 +3,6 @@
 .source-intro h1{font-size:clamp(42px,5.2vw,72px)!important;letter-spacing:-.08em!important;line-height:1.09!important;margin:0 0 16px!important}
 .source-intro .intro-copy>p{font-size:14px!important;max-width:510px!important;color:#728176!important;margin-bottom:28px!important}
 .hero-query-line{max-width:905px;margin:0 auto;box-shadow:0 8px 30px rgba(27,54,34,.065)!important}
-.minimal-example-line{max-width:905px;margin:14px auto 0;text-align:left}
-.minimal-example-line button{padding:6px 0;background:none;border:0;color:#4f7762;font-size:12px;font-weight:620;cursor:pointer}
-.minimal-example-line button:hover{text-decoration:underline;text-underline-offset:4px}
-.minimal-example-line button span{margin-left:4px}
 .source-intro .hero-query-status{margin:13px auto 0!important;font-size:11px!important;max-width:905px;text-align:left;color:#9aa8a0!important;min-height:0!important}
 .source-intro .hero-query-status[data-tone=warning]{color:#ad6b43!important}
 .source-intro .hero-query-status[data-tone=success]{color:#287748!important}
@@ -55,7 +51,6 @@ footer{font-size:10px!important}
  .source-intro h1{font-size:clamp(40px,10.6vw,53px)!important;text-align:left}
  .source-intro .intro-copy>p{font-size:13px!important;text-align:left;margin:0 0 24px!important}
  .hero-query-line{box-shadow:none!important}
- .minimal-example-line{margin-top:13px}
  #sourceLibraryDisclosure{width:100%}
  .minimal-disclosure-summary{padding:16px;min-height:60px;font-size:12px}
  #sourceLibraryDisclosure #sourceChooser{padding:14px!important}

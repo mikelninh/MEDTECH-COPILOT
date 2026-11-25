@@ -48,7 +48,10 @@
             <button id="heroAskButton" type="submit">Antwort finden <span aria-hidden="true">→</span></button>
           </div>
         </form>
-        <div class="minimal-example-line"><button type="button" data-starter-question="Wie oft ist eine sicherheitstechnische Kontrolle (STK) fällig?">Beispiel ausprobieren: STK-Fristen <span aria-hidden="true">↗</span></button></div>
+        <section id="starterQuestions" class="starter-questions hidden" aria-labelledby="starterHeading">
+          <h2 id="starterHeading">Typische Praxisfragen</h2>
+          <div id="starterChoices" class="starter-choices"></div>
+        </section>
         <p id="heroQueryStatus" class="hero-query-status" role="status" aria-live="polite">Quelle bewusst wählen oder nach der Frage bestätigen.</p>
         <div id="heroRecommendations" class="hero-recommendations hidden" aria-label="Quelle für deine Frage bestätigen"></div>
       </div>
