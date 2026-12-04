@@ -1,4 +1,9 @@
 """Run with streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false."""
+import os
+# Never fetch model weights or send inference requests to a remote service.
+os.environ['HF_HUB_OFFLINE']='1'
+os.environ['TRANSFORMERS_OFFLINE']='1'
+os.environ['HF_HUB_DISABLE_TELEMETRY']='1'
 import json
 import io
 import streamlit as st
@@ -16,7 +21,7 @@ h1,h2,h3{letter-spacing:-.035em}
 @st.cache_resource
 def load_model():
     from transformers import pipeline
-    return pipeline("any-to-any",model=MODEL,device_map="auto",dtype="auto",local_files_only=True)
+    return pipeline("any-to-any",model=MODEL,device_map="auto",dtype="auto",model_kwargs={"local_files_only":True})
 
 def infer(prompt,photo=None):
     content=[{"type":"text","text":prompt}]
@@ -37,6 +42,8 @@ def evidence_cards(rows):
         with st.expander(f'{row["id"]} · PDF-Seite {row["page"]}',expanded=True):
             st.text(row["text"])
 
+if "epoch" not in st.session_state: st.session_state.epoch=0
+epoch=st.session_state.epoch
 with st.sidebar:
     st.caption("MEDTECH / RESEARCH")
     st.subheader("Local Lab 2.0")
@@ -46,6 +53,7 @@ with st.sidebar:
     st.caption("Unabhängiger Prototyp · keine Verbindung zum ukb oder zu Geräten.")
     if st.button("Sitzung leeren"):
         for key in list(st.session_state.keys()): del st.session_state[key]
+        st.session_state.epoch=epoch+1
         st.rerun()
 
 st.caption("WORKSHOP / EXPERIMENTAL")
@@ -56,8 +64,8 @@ if not consent: st.stop()
 
 if mode=="Handbuch & Evidenz":
     st.write("Originalbelege finden. Das Modell darf nur vorhandene Textstellen auswählen, keine Reparaturanweisungen erzeugen.")
-    pdf=st.file_uploader("Textbasiertes PDF (max. 15 MB, 120 Seiten)",type=["pdf"])
-    query=st.text_input("Suchfrage",placeholder="Welche Angaben enthält die Dokumentation zum Alarmprotokoll?",max_chars=500)
+    pdf=st.file_uploader("Textbasiertes PDF (max. 15 MB, 120 Seiten)",type=["pdf"],key=f"pdf{epoch}")
+    query=st.text_input("Suchfrage",placeholder="Welche Angaben enthält die Dokumentation zum Alarmprotokoll?",max_chars=500,key=f"query{epoch}")
     if st.button("Evidenz suchen",type="primary"):
         if not pdf or not query.strip(): st.info("PDF und Suchfrage erforderlich.")
         elif blocked(query): st.error("Keine Unterstützung für sicherheitskritische Entscheidungen. Zuständige Fachperson und gültige Herstellerdokumentation heranziehen.")
@@ -83,9 +91,9 @@ if mode=="Handbuch & Evidenz":
 
 elif mode=="Störungsmeldung":
     st.write("Meldung erfassen, fehlende Angaben erkennen und einen Entwurf für die Werkstatt erstellen.")
-    device=st.text_input("Gerät / Modell (Test)",max_chars=120)
-    report=st.text_area("Beobachtung / exakter Wortlaut der Meldung",max_chars=2000)
-    photo=st.file_uploader("Optional: Foto eines fiktiven Displays / Typenschilds",type=["jpg","jpeg","png"])
+    device=st.text_input("Gerät / Modell (Test)",max_chars=120,key=f"device{epoch}")
+    report=st.text_area("Beobachtung / exakter Wortlaut der Meldung",max_chars=2000,key=f"report{epoch}")
+    photo=st.file_uploader("Optional: Foto eines fiktiven Displays / Typenschilds",type=["jpg","jpeg","png"],key=f"photo{epoch}")
     if photo and use_model and st.button("Bildtext vorschlagen"):
         if photo.size>5*1024*1024: st.error("Bild zu gross.")
         else:
@@ -107,7 +115,7 @@ elif mode=="Störungsmeldung":
 
 else:
     st.write("Aus eigenen Notizen einen nachvollziehbaren Berichtsentwurf erstellen. Keine erfundenen Tätigkeiten, Messwerte oder Freigaben.")
-    notes=st.text_area("Eigene Testnotizen",placeholder="Gerät: Demo-Monitor. Sichtprüfung dokumentiert. Messwerte: nicht erhoben.",max_chars=5000)
+    notes=st.text_area("Eigene Testnotizen",placeholder="Gerät: Demo-Monitor. Sichtprüfung dokumentiert. Messwerte: nicht erhoben.",max_chars=5000,key=f"notes{epoch}")
     if st.button("Berichtsentwurf erstellen",type="primary"):
         if not notes.strip(): st.info("Bitte Notizen eingeben.")
         else:
