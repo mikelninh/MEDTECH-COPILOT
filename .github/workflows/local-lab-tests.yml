@@ -14,3 +14,8 @@ jobs:
           python-version: '3.11'
       - run: python -m compileall -q local_lab
       - run: cd local_lab && python -m unittest -v test_core
+      - run: cd local_lab && python benchmark.py --out benchmark-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-lab-baseline
+          path: local_lab/benchmark-results.json
