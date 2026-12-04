@@ -63,3 +63,12 @@ The V2.1 baseline remains reproducible. V2.2 restricts questions to document loo
 
 ### Timed human study (not conducted)
 Use `pilot-timing.csv` with approved synthetic scenarios and two or more technicians, anonymised IDs, randomised/counterbalanced workflow order and separate matched scenario variants to reduce carryover. Compare manual lookup/documentation against V2.2 and locally run MedGemma, including all verification and correction time. Record completed and incomplete tasks, critical errors, missing facts, and reviewer sign-off. No actual patient/device identifiers. Compute paired time savings only for comparable completed, quality-checked tasks; disclose exclusions and errors separately. Stop on any critical error. Report medians and sample sizes, not a claim of clinical safety. Targets are hypotheses, not observed outcomes. Do not trial on active medical devices.
+
+## V2.3 connected device workshop
+
+The default workspace, Gerätewerkstatt, connects the three steps in one local session:
+1. Choose one of three fictional label fixtures or upload your own fictional test image. Fixture text is explicitly known, not OCR; the optional cached MedGemma model can propose a transcription. All four identity fields (asset, model, revision, serial) must match exactly after whitespace/case normalization, and the user must confirm the label comparison. Unverified model text never automatically resolves an asset.
+2. Show only current fictional documents matching the exact model and revision and the synthetic service history. There is no manufacturer or CMMS integration; every record is synthetic.
+3. Enter source notes, extract labelled fields without AI or request local model extraction for free-form notes, manually edit literal excerpts, inspect character offsets, confirm review and export a JSON draft. The export includes original notes, SHA-256, source spans and an explicit NOT_ASSESSED release status. Exact substrings do not prove semantic accuracy; review negations, completeness and device association.
+
+Run from repository root with the documented loopback Streamlit command. `python -m unittest -v test_core test_workshop` tests the underlying safeguards. Browser UI and actual model inference require separate validation. No real equipment, patient information, clinical advice, servicing, or operational release. No persistent registry writes or production integrations.
