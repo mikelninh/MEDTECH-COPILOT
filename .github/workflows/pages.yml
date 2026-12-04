@@ -51,6 +51,9 @@ jobs:
           cp data/corpus.json data/legal_faq.json data/answer_quality_rubric.json dist/data/
           mkdir -p dist/covers
           cp covers/lumen.svg covers/orion.svg covers/mpbetreibv.svg covers/mpdg.svg covers/arbschg.svg covers/mpamiv.svg covers/mpav.svg covers/own.svg dist/covers/
+          mkdir -p dist/team-lab
+          cp team-lab/index.html dist/team-lab/index.html
+          test -s dist/team-lab/index.html
           touch dist/.nojekyll
       - name: Download the PDF index from the successfully tested run
         uses: actions/download-artifact@v4
