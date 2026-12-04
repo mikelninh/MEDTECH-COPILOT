@@ -1,0 +1,19 @@
+name: Team Lab browser test
+on:
+  push:
+    paths: ['team-lab/**', '.github/workflows/team-lab.yml']
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 > /tmp/team-lab-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:4173/team-lab/ >/dev/null && break; sleep 1; done
+          node team-lab/smoke.cjs
