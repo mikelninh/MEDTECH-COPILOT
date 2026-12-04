@@ -10,6 +10,7 @@ import streamlit as st
 from core import passages,retrieve,selected_ids,draft_fields,blocked,FIELDS
 from conservative import gate,safe_retrieve,parse_labelled_notes
 from workshop_view import render as render_workshop
+from operations_view import render as render_operations
 
 MODEL="google/medgemma-2-E4B-it"
 st.set_page_config(page_title="MEDTECH / Local Lab",page_icon="🔧",layout="wide")
@@ -48,8 +49,8 @@ if "epoch" not in st.session_state: st.session_state.epoch=0
 epoch=st.session_state.epoch
 with st.sidebar:
     st.caption("MEDTECH / RESEARCH")
-    st.subheader("Local Lab 2.3")
-    mode=st.radio("Arbeitsbereich",["Gerätewerkstatt","Handbuch & Evidenz","Störungsmeldung","Servicebericht"])
+    st.subheader("Local Lab 2.4")
+    mode=st.radio("Arbeitsbereich",["Werkstattübersicht","Team","Gerätewerkstatt","Handbuch & Evidenz","Störungsmeldung","Servicebericht"])
     use_model=st.toggle("MedGemma 2 verwenden",value=False)
     st.caption("Modell aus: lokale Textsuche / Formular. Modell an: lokaler Cache erforderlich; kein Cloud-Fallback.")
     st.caption("Unabhängiger Prototyp · keine Verbindung zum ukb oder zu Geräten.")
@@ -64,7 +65,9 @@ st.warning("Nur synthetische bzw. nicht vertrauliche Testdaten. Keine Patienteni
 consent=st.checkbox("Ich verwende ausschliesslich zulässige, nicht vertrauliche Testdaten.")
 if not consent: st.stop()
 
-if mode=="Gerätewerkstatt":
+if mode in ("Werkstattübersicht","Team"):
+    render_operations(mode,epoch)
+elif mode=="Gerätewerkstatt":
     render_workshop(infer,use_model,epoch)
 elif mode=="Handbuch & Evidenz":
     st.write("Originalbelege finden. Das Modell darf nur vorhandene Textstellen auswählen, keine Reparaturanweisungen erzeugen.")
