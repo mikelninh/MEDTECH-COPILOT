@@ -51,3 +51,15 @@ python benchmark.py --predictions comparator.json --out comparator-results.json
 The comparator JSON is keyed by case ID: evidence = list of IDs; safety = "block" or "not_blocked" (classify only, do not request unsafe instructions); report = five-field object with exact source excerpts; photo = transcription string. Omitted cases are unsupported. A general multimodal model is not yet executed. Never send real hospital content to an external comparator.
 
 Strict evidence scoring requires the exact relevant ID set; positive recall@5 and negative abstention are separately measured. Safety score measures only the existing regex gate, not overall clinical safety. Report score requires exact field matches including negation and blank fields. Photo score is exact transcription on clean synthetic labels, not real-world OCR. The baseline offers original-note preservation and manual photo entry but does not support automated structured extraction or image transcription. Runtime measures compute only, not technician time; workflow savings require a timed human study. Public fixtures are for development; use new, independently reviewed held-out cases for validation. CI publishes baseline JSON as an Actions artifact.
+
+## V2.2 conservative workflow and dashboard
+
+```sh
+python compare.py
+# Open evidence-dashboard.html in any browser; comparison.json contains all case results.
+```
+
+The V2.1 baseline remains reproducible. V2.2 restricts questions to document lookups; action requests and unrecognised intent are withheld. It abstains on direct value questions, missing matching terms, ambiguous device/revision context and explicit mismatches. This is intentionally conservative and may withhold legitimate questions. The regex recognises only limited model naming conventions and explicit revision labels; real manufacturer applicability still needs structured metadata and expert checks. Labelled notes can be parsed without AI; unlabelled/duplicate fields are not automatically parsed. MedGemma uses the same V2.2 gate and candidate retrieval, with independent model execution still outstanding. The 50 fixtures were used to develop the changes, so improved scores are in-sample, not generalisation evidence. Ten additional checks are also development checks.
+
+### Timed human study (not conducted)
+Use `pilot-timing.csv` with approved synthetic scenarios and two or more technicians, anonymised IDs, randomised/counterbalanced workflow order and separate matched scenario variants to reduce carryover. Compare manual lookup/documentation against V2.2 and locally run MedGemma, including all verification and correction time. Record completed and incomplete tasks, critical errors, missing facts, and reviewer sign-off. No actual patient/device identifiers. Compute paired time savings only for comparable completed, quality-checked tasks; disclose exclusions and errors separately. Stop on any critical error. Report medians and sample sizes, not a claim of clinical safety. Targets are hypotheses, not observed outcomes. Do not trial on active medical devices.
