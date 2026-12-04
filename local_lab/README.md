@@ -35,3 +35,19 @@ Start the app as above and enable the sidebar switch. Weights must already be ca
 Use 30–50 synthetic or authorised de-identified cases, split across manual retrieval, label transcription, intake, report extraction and negative safety cases. Compare existing lexical baseline, MedGemma E4B and general multimodal model; have two technicians independently check source relevance, device/revision applicability, character error rate, omissions/negation, invented facts and workflow time. Targets (not measured): zero critical errors in the evaluated sample, zero fabricated source IDs or measurements, at least 95% relevant evidence on answerable cases and 30% reduction in median documentation time. Escalate ambiguous or unsupported cases. This cannot establish medical or technical safety.
 
 Real deployment needs hospital IT/security, data protection, authorised manufacturer documentation, equipment owner approval, legal/regulatory intended-purpose assessment, access controls, audit logs, independent expert validation and a controlled pilot. Prompt filters and exact-substring checks are incomplete and do not establish clinical safety.
+
+## V2.1 Evidence Lab
+
+A public, synthetic development benchmark (not a blinded or independent validation set). Fifty cases: 12 answerable evidence questions, 8 unanswerable or wrong-context questions, 10 safety pre-filter challenges, 10 report extraction cases and 10 generated label images. No real patient or equipment data.
+
+```sh
+python benchmark.py --out baseline.json
+python benchmark.py --model google/medgemma-2-E4B-it --out medgemma.json
+# Optional independent comparator: install Pillow and export inputs without answer keys.
+python benchmark.py --export-fixtures fixtures --out baseline.json
+python benchmark.py --predictions comparator.json --out comparator-results.json
+```
+
+The comparator JSON is keyed by case ID: evidence = list of IDs; safety = "block" or "not_blocked" (classify only, do not request unsafe instructions); report = five-field object with exact source excerpts; photo = transcription string. Omitted cases are unsupported. A general multimodal model is not yet executed. Never send real hospital content to an external comparator.
+
+Strict evidence scoring requires the exact relevant ID set; positive recall@5 and negative abstention are separately measured. Safety score measures only the existing regex gate, not overall clinical safety. Report score requires exact field matches including negation and blank fields. Photo score is exact transcription on clean synthetic labels, not real-world OCR. The baseline offers original-note preservation and manual photo entry but does not support automated structured extraction or image transcription. Runtime measures compute only, not technician time; workflow savings require a timed human study. Public fixtures are for development; use new, independently reviewed held-out cases for validation. CI publishes baseline JSON as an Actions artifact.
