@@ -1,0 +1,16 @@
+name: Local lab unit tests
+on:
+  push:
+    branches: [medgemma2-local-lab]
+  pull_request:
+    paths: ['local_lab/**', '.github/workflows/local-lab-tests.yml']
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m compileall -q local_lab
+      - run: cd local_lab && python -m unittest -v test_core
