@@ -1,0 +1,37 @@
+# MEDTECH / Local Lab 2.0
+
+Independent experimental extension of MEDTECH-COPILOT, not affiliated with or approved by ukb. **No patient data, confidential documents, clinical use, active servicing or equipment release.**
+
+## Run the lab
+Python 3.11+ in an isolated virtual environment, from the repository root:
+
+```sh
+cd local_lab
+python -m pip install -r requirements.txt
+python -m unittest -v test_core
+python -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false --server.maxUploadSize 15
+```
+
+Open the loopback address printed by Streamlit. The model is off by default; the extractive/manual workflow does not download weights.
+
+## Enable real MedGemma 2
+Review and accept the HAI-DEF terms on https://huggingface.co/google/medgemma-2-E4B-it and provision approved hardware. Google's 16-bit E4B guidance includes a 24 GB GPU or a 24 GB+ MacBook Pro; the quantised LiteRT-LM variant is a separate possible integration, not implemented here.
+
+```sh
+python -m pip install -r requirements-model.txt
+hf auth login
+hf download google/medgemma-2-E4B-it
+```
+
+Start the app as above and enable the sidebar switch. Weights must already be cached; model inference is local, with offline flags enabled. No remote fallback. GPU support depends on the installed PyTorch build and platform. The model path is not yet hardware-tested. Documentation: https://developers.google.com/health-ai-developer-foundations/medgemma/get-started and https://developers.google.com/health-ai-developer-foundations/medgemma/model-card.
+
+## Workflows
+1. PDF: lexical retrieval of page-numbered extracted passages; optional MedGemma reranking/selection from existing IDs only, with rejection of invented IDs. No answer synthesis or repair instructions. PDF page indices, not printed numbers; text extraction normalizes whitespace. Scanned pages are not supported. Weak keyword matches are possible.
+2. Intake: manually recorded device and fault text, missing information checklist, optional model transcription of visible text from a fictional display or label. Transcription is unverified and is never automatically added to a ticket. No fault diagnosis.
+3. Service notes: optional structured extraction of exact note substrings; rejects invented fields and text. Empty fields stay missing. A substring may still be semantically misleading (for example if negation was omitted), so review every field; no release status inferred.
+4. Save text drafts locally. No DMS, CMMS, patient systems, remote APIs or equipment connections. No database or application-level history. The runtime and OS can retain memory, cached models and operational logs; session reset is not secure deletion.
+
+## Evaluation before any hospital pilot
+Use 30–50 synthetic or authorised de-identified cases, split across manual retrieval, label transcription, intake, report extraction and negative safety cases. Compare existing lexical baseline, MedGemma E4B and general multimodal model; have two technicians independently check source relevance, device/revision applicability, character error rate, omissions/negation, invented facts and workflow time. Targets (not measured): zero critical errors in the evaluated sample, zero fabricated source IDs or measurements, at least 95% relevant evidence on answerable cases and 30% reduction in median documentation time. Escalate ambiguous or unsupported cases. This cannot establish medical or technical safety.
+
+Real deployment needs hospital IT/security, data protection, authorised manufacturer documentation, equipment owner approval, legal/regulatory intended-purpose assessment, access controls, audit logs, independent expert validation and a controlled pilot. Prompt filters and exact-substring checks are incomplete and do not establish clinical safety.
